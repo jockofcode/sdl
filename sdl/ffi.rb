@@ -401,4 +401,335 @@ module LibSDL
   ffi_func :sdl_test_push_key_event,            [:int, :int], :int
   ffi_func :sdl_test_push_mouse_event,          [:int, :float, :float], :int
   ffi_func :sdl_synth_test_active,              [:int], :int
+
+  # ---- SDL3 GPU API (see sdl/gpu.rb for the Ruby wrapper, and
+  # sdl/gpu_shim.c for the struct-building C side). Constant values are
+  # SDL 3.4.12's own (printed from SDL_gpu.h, not hand-transcribed); only a
+  # curated subset of SDL_GPUTextureFormat is named — pass any other raw
+  # SDL_GPUTextureFormat value where an Integer format is accepted.
+  ffi_const :GPU_PRIMITIVETYPE_TRIANGLELIST, 0
+  ffi_const :GPU_PRIMITIVETYPE_TRIANGLESTRIP, 1
+  ffi_const :GPU_PRIMITIVETYPE_LINELIST, 2
+  ffi_const :GPU_PRIMITIVETYPE_LINESTRIP, 3
+  ffi_const :GPU_PRIMITIVETYPE_POINTLIST, 4
+  ffi_const :GPU_LOADOP_LOAD, 0
+  ffi_const :GPU_LOADOP_CLEAR, 1
+  ffi_const :GPU_LOADOP_DONT_CARE, 2
+  ffi_const :GPU_STOREOP_STORE, 0
+  ffi_const :GPU_STOREOP_DONT_CARE, 1
+  ffi_const :GPU_STOREOP_RESOLVE, 2
+  ffi_const :GPU_STOREOP_RESOLVE_AND_STORE, 3
+  ffi_const :GPU_INDEXELEMENTSIZE_16BIT, 0
+  ffi_const :GPU_INDEXELEMENTSIZE_32BIT, 1
+  ffi_const :GPU_TEXTURETYPE_2D, 0
+  ffi_const :GPU_TEXTURETYPE_2D_ARRAY, 1
+  ffi_const :GPU_TEXTURETYPE_3D, 2
+  ffi_const :GPU_TEXTURETYPE_CUBE, 3
+  ffi_const :GPU_TEXTURETYPE_CUBE_ARRAY, 4
+  ffi_const :GPU_SAMPLECOUNT_1, 0
+  ffi_const :GPU_SAMPLECOUNT_2, 1
+  ffi_const :GPU_SAMPLECOUNT_4, 2
+  ffi_const :GPU_SAMPLECOUNT_8, 3
+  ffi_const :GPU_CUBEMAPFACE_POSITIVEX, 0
+  ffi_const :GPU_CUBEMAPFACE_NEGATIVEX, 1
+  ffi_const :GPU_CUBEMAPFACE_POSITIVEY, 2
+  ffi_const :GPU_CUBEMAPFACE_NEGATIVEY, 3
+  ffi_const :GPU_CUBEMAPFACE_POSITIVEZ, 4
+  ffi_const :GPU_CUBEMAPFACE_NEGATIVEZ, 5
+  ffi_const :GPU_TRANSFERBUFFERUSAGE_UPLOAD, 0
+  ffi_const :GPU_TRANSFERBUFFERUSAGE_DOWNLOAD, 1
+  ffi_const :GPU_SHADERSTAGE_VERTEX, 0
+  ffi_const :GPU_SHADERSTAGE_FRAGMENT, 1
+  ffi_const :GPU_VERTEXELEMENTFORMAT_INVALID, 0
+  ffi_const :GPU_VERTEXELEMENTFORMAT_INT, 1
+  ffi_const :GPU_VERTEXELEMENTFORMAT_INT2, 2
+  ffi_const :GPU_VERTEXELEMENTFORMAT_INT3, 3
+  ffi_const :GPU_VERTEXELEMENTFORMAT_INT4, 4
+  ffi_const :GPU_VERTEXELEMENTFORMAT_UINT, 5
+  ffi_const :GPU_VERTEXELEMENTFORMAT_UINT2, 6
+  ffi_const :GPU_VERTEXELEMENTFORMAT_UINT3, 7
+  ffi_const :GPU_VERTEXELEMENTFORMAT_UINT4, 8
+  ffi_const :GPU_VERTEXELEMENTFORMAT_FLOAT, 9
+  ffi_const :GPU_VERTEXELEMENTFORMAT_FLOAT2, 10
+  ffi_const :GPU_VERTEXELEMENTFORMAT_FLOAT3, 11
+  ffi_const :GPU_VERTEXELEMENTFORMAT_FLOAT4, 12
+  ffi_const :GPU_VERTEXELEMENTFORMAT_BYTE2, 13
+  ffi_const :GPU_VERTEXELEMENTFORMAT_BYTE4, 14
+  ffi_const :GPU_VERTEXELEMENTFORMAT_UBYTE2, 15
+  ffi_const :GPU_VERTEXELEMENTFORMAT_UBYTE4, 16
+  ffi_const :GPU_VERTEXELEMENTFORMAT_BYTE2_NORM, 17
+  ffi_const :GPU_VERTEXELEMENTFORMAT_BYTE4_NORM, 18
+  ffi_const :GPU_VERTEXELEMENTFORMAT_UBYTE2_NORM, 19
+  ffi_const :GPU_VERTEXELEMENTFORMAT_UBYTE4_NORM, 20
+  ffi_const :GPU_VERTEXELEMENTFORMAT_SHORT2, 21
+  ffi_const :GPU_VERTEXELEMENTFORMAT_SHORT4, 22
+  ffi_const :GPU_VERTEXELEMENTFORMAT_USHORT2, 23
+  ffi_const :GPU_VERTEXELEMENTFORMAT_USHORT4, 24
+  ffi_const :GPU_VERTEXELEMENTFORMAT_SHORT2_NORM, 25
+  ffi_const :GPU_VERTEXELEMENTFORMAT_SHORT4_NORM, 26
+  ffi_const :GPU_VERTEXELEMENTFORMAT_USHORT2_NORM, 27
+  ffi_const :GPU_VERTEXELEMENTFORMAT_USHORT4_NORM, 28
+  ffi_const :GPU_VERTEXELEMENTFORMAT_HALF2, 29
+  ffi_const :GPU_VERTEXELEMENTFORMAT_HALF4, 30
+  ffi_const :GPU_VERTEXINPUTRATE_VERTEX, 0
+  ffi_const :GPU_VERTEXINPUTRATE_INSTANCE, 1
+  ffi_const :GPU_FILLMODE_FILL, 0
+  ffi_const :GPU_FILLMODE_LINE, 1
+  ffi_const :GPU_CULLMODE_NONE, 0
+  ffi_const :GPU_CULLMODE_FRONT, 1
+  ffi_const :GPU_CULLMODE_BACK, 2
+  ffi_const :GPU_FRONTFACE_COUNTER_CLOCKWISE, 0
+  ffi_const :GPU_FRONTFACE_CLOCKWISE, 1
+  ffi_const :GPU_COMPAREOP_INVALID, 0
+  ffi_const :GPU_COMPAREOP_NEVER, 1
+  ffi_const :GPU_COMPAREOP_LESS, 2
+  ffi_const :GPU_COMPAREOP_EQUAL, 3
+  ffi_const :GPU_COMPAREOP_LESS_OR_EQUAL, 4
+  ffi_const :GPU_COMPAREOP_GREATER, 5
+  ffi_const :GPU_COMPAREOP_NOT_EQUAL, 6
+  ffi_const :GPU_COMPAREOP_GREATER_OR_EQUAL, 7
+  ffi_const :GPU_COMPAREOP_ALWAYS, 8
+  ffi_const :GPU_STENCILOP_INVALID, 0
+  ffi_const :GPU_STENCILOP_KEEP, 1
+  ffi_const :GPU_STENCILOP_ZERO, 2
+  ffi_const :GPU_STENCILOP_REPLACE, 3
+  ffi_const :GPU_STENCILOP_INCREMENT_AND_CLAMP, 4
+  ffi_const :GPU_STENCILOP_DECREMENT_AND_CLAMP, 5
+  ffi_const :GPU_STENCILOP_INVERT, 6
+  ffi_const :GPU_STENCILOP_INCREMENT_AND_WRAP, 7
+  ffi_const :GPU_STENCILOP_DECREMENT_AND_WRAP, 8
+  ffi_const :GPU_BLENDOP_INVALID, 0
+  ffi_const :GPU_BLENDOP_ADD, 1
+  ffi_const :GPU_BLENDOP_SUBTRACT, 2
+  ffi_const :GPU_BLENDOP_REVERSE_SUBTRACT, 3
+  ffi_const :GPU_BLENDOP_MIN, 4
+  ffi_const :GPU_BLENDOP_MAX, 5
+  ffi_const :GPU_BLENDFACTOR_INVALID, 0
+  ffi_const :GPU_BLENDFACTOR_ZERO, 1
+  ffi_const :GPU_BLENDFACTOR_ONE, 2
+  ffi_const :GPU_BLENDFACTOR_SRC_COLOR, 3
+  ffi_const :GPU_BLENDFACTOR_ONE_MINUS_SRC_COLOR, 4
+  ffi_const :GPU_BLENDFACTOR_DST_COLOR, 5
+  ffi_const :GPU_BLENDFACTOR_ONE_MINUS_DST_COLOR, 6
+  ffi_const :GPU_BLENDFACTOR_SRC_ALPHA, 7
+  ffi_const :GPU_BLENDFACTOR_ONE_MINUS_SRC_ALPHA, 8
+  ffi_const :GPU_BLENDFACTOR_DST_ALPHA, 9
+  ffi_const :GPU_BLENDFACTOR_ONE_MINUS_DST_ALPHA, 10
+  ffi_const :GPU_BLENDFACTOR_CONSTANT_COLOR, 11
+  ffi_const :GPU_BLENDFACTOR_ONE_MINUS_CONSTANT_COLOR, 12
+  ffi_const :GPU_BLENDFACTOR_SRC_ALPHA_SATURATE, 13
+  ffi_const :GPU_FILTER_NEAREST, 0
+  ffi_const :GPU_FILTER_LINEAR, 1
+  ffi_const :GPU_SAMPLERMIPMAPMODE_NEAREST, 0
+  ffi_const :GPU_SAMPLERMIPMAPMODE_LINEAR, 1
+  ffi_const :GPU_SAMPLERADDRESSMODE_REPEAT, 0
+  ffi_const :GPU_SAMPLERADDRESSMODE_MIRRORED_REPEAT, 1
+  ffi_const :GPU_SAMPLERADDRESSMODE_CLAMP_TO_EDGE, 2
+  ffi_const :GPU_PRESENTMODE_VSYNC, 0
+  ffi_const :GPU_PRESENTMODE_IMMEDIATE, 1
+  ffi_const :GPU_PRESENTMODE_MAILBOX, 2
+  ffi_const :GPU_SWAPCHAINCOMPOSITION_SDR, 0
+  ffi_const :GPU_SWAPCHAINCOMPOSITION_SDR_LINEAR, 1
+  ffi_const :GPU_SWAPCHAINCOMPOSITION_HDR_EXTENDED_LINEAR, 2
+  ffi_const :GPU_SWAPCHAINCOMPOSITION_HDR10_ST2084, 3
+  ffi_const :GPU_TEXTUREUSAGE_SAMPLER, 1
+  ffi_const :GPU_TEXTUREUSAGE_COLOR_TARGET, 2
+  ffi_const :GPU_TEXTUREUSAGE_DEPTH_STENCIL_TARGET, 4
+  ffi_const :GPU_TEXTUREUSAGE_GRAPHICS_STORAGE_READ, 8
+  ffi_const :GPU_TEXTUREUSAGE_COMPUTE_STORAGE_READ, 16
+  ffi_const :GPU_TEXTUREUSAGE_COMPUTE_STORAGE_WRITE, 32
+  ffi_const :GPU_TEXTUREUSAGE_COMPUTE_STORAGE_SIMULTANEOUS_READ_WRITE, 64
+  ffi_const :GPU_BUFFERUSAGE_VERTEX, 1
+  ffi_const :GPU_BUFFERUSAGE_INDEX, 2
+  ffi_const :GPU_BUFFERUSAGE_INDIRECT, 4
+  ffi_const :GPU_BUFFERUSAGE_GRAPHICS_STORAGE_READ, 8
+  ffi_const :GPU_BUFFERUSAGE_COMPUTE_STORAGE_READ, 16
+  ffi_const :GPU_BUFFERUSAGE_COMPUTE_STORAGE_WRITE, 32
+  ffi_const :GPU_SHADERFORMAT_INVALID, 0
+  ffi_const :GPU_SHADERFORMAT_PRIVATE, 1
+  ffi_const :GPU_SHADERFORMAT_SPIRV, 2
+  ffi_const :GPU_SHADERFORMAT_DXBC, 4
+  ffi_const :GPU_SHADERFORMAT_DXIL, 8
+  ffi_const :GPU_SHADERFORMAT_MSL, 16
+  ffi_const :GPU_SHADERFORMAT_METALLIB, 32
+  ffi_const :GPU_COLORCOMPONENT_R, 1
+  ffi_const :GPU_COLORCOMPONENT_G, 2
+  ffi_const :GPU_COLORCOMPONENT_B, 4
+  ffi_const :GPU_COLORCOMPONENT_A, 8
+  ffi_const :GPU_TEXTUREFORMAT_INVALID, 0
+  ffi_const :GPU_TEXTUREFORMAT_R8G8B8A8_UNORM, 4
+  ffi_const :GPU_TEXTUREFORMAT_R8G8B8A8_UNORM_SRGB, 52
+  ffi_const :GPU_TEXTUREFORMAT_B8G8R8A8_UNORM, 12
+  ffi_const :GPU_TEXTUREFORMAT_B8G8R8A8_UNORM_SRGB, 53
+  ffi_const :GPU_TEXTUREFORMAT_R8_UNORM, 2
+  ffi_const :GPU_TEXTUREFORMAT_R8G8_UNORM, 3
+  ffi_const :GPU_TEXTUREFORMAT_R16G16B16A16_FLOAT, 29
+  ffi_const :GPU_TEXTUREFORMAT_R32_FLOAT, 30
+  ffi_const :GPU_TEXTUREFORMAT_R32G32_FLOAT, 31
+  ffi_const :GPU_TEXTUREFORMAT_R32G32B32A32_FLOAT, 32
+  ffi_const :GPU_TEXTUREFORMAT_R32_UINT, 40
+  ffi_const :GPU_TEXTUREFORMAT_R10G10B10A2_UNORM, 8
+  ffi_const :GPU_TEXTUREFORMAT_D16_UNORM, 58
+  ffi_const :GPU_TEXTUREFORMAT_D24_UNORM, 59
+  ffi_const :GPU_TEXTUREFORMAT_D32_FLOAT, 60
+  ffi_const :GPU_TEXTUREFORMAT_D24_UNORM_S8_UINT, 61
+  ffi_const :GPU_TEXTUREFORMAT_D32_FLOAT_S8_UINT, 62
+
+  # Device + swapchain. SDL_CreateGPUDevice's format flags are the
+  # GPU_SHADERFORMAT_* bits this program can supply shaders in; SDL picks
+  # the first backend (Metal / Vulkan / D3D12) that accepts one of them.
+  ffi_func :SDL_CreateGPUDevice,              [:uint32, :bool, :str], :ptr
+  ffi_func :SDL_DestroyGPUDevice,             [:ptr], :void
+  ffi_func :SDL_GetNumGPUDrivers,             [], :int
+  ffi_func :SDL_GetGPUDriver,                 [:int], :str
+  ffi_func :SDL_GetGPUDeviceDriver,           [:ptr], :str
+  ffi_func :SDL_GetGPUShaderFormats,          [:ptr], :uint32
+  ffi_func :SDL_GPUSupportsShaderFormats,     [:uint32, :str], :bool
+  ffi_func :SDL_ClaimWindowForGPUDevice,      [:ptr, :ptr], :bool
+  ffi_func :SDL_ReleaseWindowFromGPUDevice,   [:ptr, :ptr], :void
+  ffi_func :SDL_WindowSupportsGPUPresentMode, [:ptr, :ptr, :int], :bool
+  ffi_func :SDL_WindowSupportsGPUSwapchainComposition, [:ptr, :ptr, :int], :bool
+  ffi_func :SDL_SetGPUSwapchainParameters,    [:ptr, :ptr, :int, :int], :bool
+  ffi_func :SDL_SetGPUAllowedFramesInFlight,  [:ptr, :uint32], :bool
+  ffi_func :SDL_GetGPUSwapchainTextureFormat, [:ptr, :ptr], :int
+  ffi_func :SDL_WaitForGPUSwapchain,          [:ptr, :ptr], :bool
+  ffi_func :SDL_WaitForGPUIdle,               [:ptr], :bool
+  ffi_func :SDL_GPUTextureSupportsFormat,     [:ptr, :int, :int, :uint32], :bool
+  ffi_func :SDL_GPUTextureSupportsSampleCount, [:ptr, :int, :int], :bool
+  ffi_func :SDL_GPUTextureFormatTexelBlockSize, [:int], :uint32
+  ffi_func :SDL_CalculateGPUTextureFormatSize, [:int, :uint32, :uint32, :uint32], :uint32
+
+  # Resource release / naming — every SDL_ReleaseGPU* takes (device, object).
+  ffi_func :SDL_ReleaseGPUTexture,          [:ptr, :ptr], :void
+  ffi_func :SDL_ReleaseGPUSampler,          [:ptr, :ptr], :void
+  ffi_func :SDL_ReleaseGPUBuffer,           [:ptr, :ptr], :void
+  ffi_func :SDL_ReleaseGPUTransferBuffer,   [:ptr, :ptr], :void
+  ffi_func :SDL_ReleaseGPUShader,           [:ptr, :ptr], :void
+  ffi_func :SDL_ReleaseGPUGraphicsPipeline, [:ptr, :ptr], :void
+  ffi_func :SDL_ReleaseGPUComputePipeline,  [:ptr, :ptr], :void
+  ffi_func :SDL_SetGPUBufferName,           [:ptr, :ptr, :str], :void
+  ffi_func :SDL_SetGPUTextureName,          [:ptr, :ptr, :str], :void
+
+  # Transfer buffers — map returns the CPU-visible pointer the
+  # sdl_gpu_write_*/read_* shims below index into.
+  ffi_func :SDL_MapGPUTransferBuffer,   [:ptr, :ptr, :bool], :ptr
+  ffi_func :SDL_UnmapGPUTransferBuffer, [:ptr, :ptr], :void
+
+  # Command buffers, fences, debug markers.
+  ffi_func :SDL_AcquireGPUCommandBuffer,               [:ptr], :ptr
+  ffi_func :SDL_SubmitGPUCommandBuffer,                [:ptr], :bool
+  ffi_func :SDL_SubmitGPUCommandBufferAndAcquireFence, [:ptr], :ptr
+  ffi_func :SDL_CancelGPUCommandBuffer,                [:ptr], :bool
+  ffi_func :SDL_QueryGPUFence,                         [:ptr, :ptr], :bool
+  ffi_func :SDL_ReleaseGPUFence,                       [:ptr, :ptr], :void
+  ffi_func :SDL_GenerateMipmapsForGPUTexture,          [:ptr, :ptr], :void
+  ffi_func :SDL_InsertGPUDebugLabel,                   [:ptr, :str], :void
+  ffi_func :SDL_PushGPUDebugGroup,                     [:ptr, :str], :void
+  ffi_func :SDL_PopGPUDebugGroup,                      [:ptr], :void
+  # Raw uniform bytes (an IO::Buffer) — the *_uniform_floats shims below
+  # cover the usual all-float case without building a buffer.
+  ffi_func :SDL_PushGPUVertexUniformData,   [:ptr, :uint32, :ptr, :uint32], :void
+  ffi_func :SDL_PushGPUFragmentUniformData, [:ptr, :uint32, :ptr, :uint32], :void
+  ffi_func :SDL_PushGPUComputeUniformData,  [:ptr, :uint32, :ptr, :uint32], :void
+
+  # Render pass (begun by the sdl_gpu_begin_render_pass shim).
+  ffi_func :SDL_BindGPUGraphicsPipeline,          [:ptr, :ptr], :void
+  ffi_func :SDL_SetGPUStencilReference,           [:ptr, :uint8], :void
+  ffi_func :SDL_DrawGPUPrimitives,                [:ptr, :uint32, :uint32, :uint32, :uint32], :void
+  ffi_func :SDL_DrawGPUIndexedPrimitives,         [:ptr, :uint32, :uint32, :uint32, :int32, :uint32], :void
+  ffi_func :SDL_DrawGPUPrimitivesIndirect,        [:ptr, :ptr, :uint32, :uint32], :void
+  ffi_func :SDL_DrawGPUIndexedPrimitivesIndirect, [:ptr, :ptr, :uint32, :uint32], :void
+  ffi_func :SDL_EndGPURenderPass,                 [:ptr], :void
+
+  # Compute pass (begun by the sdl_gpu_begin_compute_pass shim).
+  ffi_func :SDL_BindGPUComputePipeline,     [:ptr, :ptr], :void
+  ffi_func :SDL_DispatchGPUCompute,         [:ptr, :uint32, :uint32, :uint32], :void
+  ffi_func :SDL_DispatchGPUComputeIndirect, [:ptr, :ptr, :uint32], :void
+  ffi_func :SDL_EndGPUComputePass,          [:ptr], :void
+
+  # Copy pass.
+  ffi_func :SDL_BeginGPUCopyPass, [:ptr], :ptr
+  ffi_func :SDL_EndGPUCopyPass,   [:ptr], :void
+
+  # Shim functions (see sdl/gpu_shim.c) — struct-building wrappers.
+  # Shader/compute `code` is :binstr so SPIR-V / metallib bytes with
+  # embedded NULs pass intact; its length goes in the :size_t after it.
+  ffi_func :sdl_gpu_create_shader,
+    [:ptr, :binstr, :size_t, :str, :int, :int, :int, :int, :int, :int], :ptr
+  ffi_func :sdl_gpu_create_compute_pipeline,
+    [:ptr, :binstr, :size_t, :str, :int, :int, :int, :int, :int, :int, :int, :int, :int, :int], :ptr
+  ffi_func :sdl_gpu_create_buffer,          [:ptr, :int, :int], :ptr
+  ffi_func :sdl_gpu_create_transfer_buffer, [:ptr, :int, :int], :ptr
+  ffi_func :sdl_gpu_create_texture,         [:ptr, :int, :int, :int, :int, :int, :int, :int, :int], :ptr
+  ffi_func :sdl_gpu_create_sampler,         [:ptr, :int, :int, :int, :int, :int, :int, :double], :ptr
+  ffi_func :sdl_gpu_texture_from_surface,   [:ptr, :ptr, :int], :ptr
+
+  # Graphics pipeline descriptor — built one call at a time, then created.
+  ffi_func :sdl_gpu_pipeline_desc_new,              [:ptr, :ptr], :ptr
+  ffi_func :sdl_gpu_pipeline_desc_free,             [:ptr], :void
+  ffi_func :sdl_gpu_pipeline_desc_vertex_buffer,    [:ptr, :int, :int, :int, :int], :int
+  ffi_func :sdl_gpu_pipeline_desc_vertex_attribute, [:ptr, :int, :int, :int, :int], :int
+  ffi_func :sdl_gpu_pipeline_desc_color_target,     [:ptr, :int], :int
+  ffi_func :sdl_gpu_pipeline_desc_color_blend,      [:ptr, :int, :int, :int, :int, :int, :int, :int], :int
+  ffi_func :sdl_gpu_pipeline_desc_color_write_mask, [:ptr, :int, :int], :int
+  ffi_func :sdl_gpu_pipeline_desc_primitive,        [:ptr, :int], :void
+  ffi_func :sdl_gpu_pipeline_desc_rasterizer,       [:ptr, :int, :int, :int], :void
+  ffi_func :sdl_gpu_pipeline_desc_depth,            [:ptr, :int, :int, :int, :int], :void
+  ffi_func :sdl_gpu_pipeline_desc_sample_count,     [:ptr, :int], :void
+  ffi_func :sdl_gpu_create_graphics_pipeline,       [:ptr, :ptr], :ptr
+
+  # Mapped transfer-buffer access: (mapped_ptr, byte_offset, values, count)
+  # writes, (mapped_ptr, byte_offset, element_index) reads.
+  ffi_func :sdl_gpu_write_f32,   [:ptr, :int, :float_array, :size_t], :void
+  ffi_func :sdl_gpu_write_u32,   [:ptr, :int, :int_array, :size_t], :void
+  ffi_func :sdl_gpu_write_u16,   [:ptr, :int, :int_array, :size_t], :void
+  ffi_func :sdl_gpu_write_u8,    [:ptr, :int, :int_array, :size_t], :void
+  ffi_func :sdl_gpu_write_bytes, [:ptr, :int, :binstr, :size_t], :void
+  ffi_func :sdl_gpu_read_f32,    [:ptr, :int, :int], :double
+  ffi_func :sdl_gpu_read_u32,    [:ptr, :int, :int], :long
+  ffi_func :sdl_gpu_read_u16,    [:ptr, :int, :int], :int
+  ffi_func :sdl_gpu_read_u8,     [:ptr, :int, :int], :int
+
+  # Copy-pass transfers.
+  ffi_func :sdl_gpu_upload_to_buffer,       [:ptr, :ptr, :int, :ptr, :int, :int, :int], :void
+  ffi_func :sdl_gpu_download_from_buffer,   [:ptr, :ptr, :int, :int, :ptr, :int], :void
+  ffi_func :sdl_gpu_copy_buffer_to_buffer,  [:ptr, :ptr, :int, :ptr, :int, :int, :int], :void
+  ffi_func :sdl_gpu_upload_to_texture,
+    [:ptr, :ptr, :int, :int, :int, :ptr, :int, :int, :int, :int, :int, :int, :int, :int, :int], :void
+  ffi_func :sdl_gpu_download_from_texture,
+    [:ptr, :ptr, :int, :int, :int, :int, :int, :int, :int, :int, :ptr, :int, :int, :int], :void
+
+  # Swapchain acquire (blocks until a texture is ready). A nil return is
+  # either "nothing to draw into this frame" or a failure;
+  # sdl_gpu_swapchain_error tells them apart.
+  ffi_func :sdl_gpu_acquire_swapchain_texture, [:ptr, :ptr], :ptr
+  ffi_func :sdl_gpu_swapchain_width,           [], :int
+  ffi_func :sdl_gpu_swapchain_height,          [], :int
+  ffi_func :sdl_gpu_swapchain_error,           [], :int
+
+  # Uniforms as a flat Array<Float> (narrowed to 32-bit floats C-side).
+  ffi_func :sdl_gpu_push_vertex_uniform_floats,   [:ptr, :int, :float_array, :size_t], :int
+  ffi_func :sdl_gpu_push_fragment_uniform_floats, [:ptr, :int, :float_array, :size_t], :int
+  ffi_func :sdl_gpu_push_compute_uniform_floats,  [:ptr, :int, :float_array, :size_t], :int
+
+  # Render pass begin + struct-taking state/binding calls.
+  ffi_func :sdl_gpu_begin_render_pass,
+    [:ptr, :ptr, :int, :int, :double, :double, :double, :double, :int, :ptr, :int, :int, :double, :int], :ptr
+  ffi_func :sdl_gpu_set_viewport,                 [:ptr, :double, :double, :double, :double, :double, :double], :void
+  ffi_func :sdl_gpu_set_scissor,                  [:ptr, :int, :int, :int, :int], :void
+  ffi_func :sdl_gpu_set_blend_constants,          [:ptr, :double, :double, :double, :double], :void
+  ffi_func :sdl_gpu_bind_vertex_buffer,           [:ptr, :int, :ptr, :int], :void
+  ffi_func :sdl_gpu_bind_index_buffer,            [:ptr, :ptr, :int, :int], :void
+  ffi_func :sdl_gpu_bind_vertex_sampler,          [:ptr, :int, :ptr, :ptr], :void
+  ffi_func :sdl_gpu_bind_fragment_sampler,        [:ptr, :int, :ptr, :ptr], :void
+  ffi_func :sdl_gpu_bind_vertex_storage_buffer,   [:ptr, :int, :ptr], :void
+  ffi_func :sdl_gpu_bind_fragment_storage_buffer, [:ptr, :int, :ptr], :void
+
+  # Compute pass begin + bindings.
+  ffi_func :sdl_gpu_begin_compute_pass,           [:ptr, :ptr, :int, :ptr, :int], :ptr
+  ffi_func :sdl_gpu_bind_compute_storage_buffer,  [:ptr, :int, :ptr], :void
+  ffi_func :sdl_gpu_bind_compute_storage_texture, [:ptr, :int, :ptr], :void
+  ffi_func :sdl_gpu_bind_compute_sampler,         [:ptr, :int, :ptr, :ptr], :void
+
+  ffi_func :sdl_gpu_wait_for_fence, [:ptr, :ptr], :int
 end

@@ -26,5 +26,7 @@ cc -O2 -o bin2c bin2c.c
 ./bin2c fonts/JetBrainsMono-Regular.ttf sdl_font_bytes_jetbrains_mono >> fonts_embed.c
 
 cc -O2 -I_hdrs/sdl3/include -I_hdrs/sdl3_ttf -I_hdrs/sdl3_image -c shim.c -o shim.o
+# SDL3 GPU API wrappers (see gpu_shim.c / gpu.rb) -- needs SDL3's headers only.
+cc -O2 -I_hdrs/sdl3/include -c gpu_shim.c -o gpu_shim.o
 cc -O2 -c fonts_embed.c -o fonts_embed.o
-ar rcs libsdl_shim.a shim.o fonts_embed.o
+ar rcs libsdl_shim.a shim.o gpu_shim.o fonts_embed.o

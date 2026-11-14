@@ -1,6 +1,6 @@
 # sdl
 
-SDL3 graphics bindings for [Spinel](https://github.com/matz/spinel), an ahead-of-time Ruby compiler.
+SDL3 graphics (2D renderer + GPU API for 3D) bindings for [Spinel](https://github.com/matz/spinel), an ahead-of-time Ruby compiler.
 
 Uses Spinel's built-in FFI DSL (`ffi_lib`, `ffi_func`, `ffi_const`) — no external gems required.
 
@@ -317,6 +317,60 @@ SDL::Synth.queued_ms           # how much queued synth audio is still waiting to
 
 `channel` is `0...SDL::Synth::CHANNELS` (4 by default). `pump` is safe to call unconditionally every frame, even before any note has played — it's a no-op until the first `note_on` opens the stream. Note-level effects (slide, vibrato, arpeggio, fades) aren't a C-side feature: resolve them in the caller by recomputing `freq_hz`/`volume` per tick and re-issuing `note_on`, the same way a tracker's playback routine already works.
 
+### `SDL::GPU` (3D and compute — SDL3's GPU API)
+
+Explicit, modern 3D on Metal (macOS), Vulkan or Direct3D 12. A window drawn this way uses a `GPU::Device` instead of an `SDL::Renderer` — don't create both for one window. `SDL::GPU::Screen.open` is the GPU counterpart of `SDL::Screen.open`:
+
+```ruby
+SDL::GPU::Screen.open("Cube", width: 800, height: 600) do |window, device|
+  vs = SDL::GPU::Shader.new(device, MSL, stage: :vertex, format: :msl,
+                            entrypoint: "vs_main", uniform_buffers: 1)
+  fs = SDL::GPU::Shader.new(device, MSL, stage: :fragment, format: :msl,
+                            entrypoint: "fs_main")
+
+  pipeline = SDL::GPU::GraphicsPipeline.build(device, vs, fs) do |p|
+    p.vertex_buffer(0, pitch: 24)           # bytes per vertex
+    p.attribute(0, :float3, offset: 0)      # position
+    p.attribute(1, :float3, offset: 12)     # color
+    p.color_target(device.swapchain_format(window))   # blend: :alpha / :additive / ...
+    p.depth(:d16)
+    p.cull(:back)
+  end
+
+  vertices = SDL::GPU::Buffer.from_floats(device, vertex_floats)
+  indices  = SDL::GPU::Buffer.from_indices(device, index_ints)
+  depth    = nil
+
+  # each frame:
+  cmd    = device.command_buffer
+  target = cmd.swapchain_texture(window)      # nil when minimized — still submit
+  if target
+    depth ||= SDL::GPU::Texture.depth(device, target.width, target.height)
+    mvp = SDL::Mat4.multiply(proj, SDL::Mat4.multiply(view, model))
+    cmd.push_vertex_uniforms(0, mvp)
+    cmd.render_pass(target, clear: [0.1, 0.1, 0.12, 1.0], depth: depth) do |pass|
+      pass.bind_pipeline(pipeline)
+      pass.bind_vertex_buffer(vertices)
+      pass.bind_index_buffer(indices)
+      pass.draw_indexed(36)
+    end
+  end
+  cmd.submit
+end
+```
+
+**Shaders are not cross-compiled.** Hand `Shader.new` code in the format of whichever backend the device picked (`device.driver`, `device.shader_formats`, `device.supports?(:msl)`): MSL source text on macOS (no offline compile step), SPIR-V bytes for Vulkan, DXIL bytes for D3D12 (binary code via `File.binread`). Resource-binding order per format is documented on `SDL_CreateGPUShader` in `SDL_gpu.h` — for MSL, uniform buffer slot N is `[[buffer(N)]]`. `bin/gpu_demo.rb` is a complete spinning-cube program.
+
+Also available:
+
+- `SDL::GPU::Texture.create(device, w, h, format:, usage: [...])`, `.depth(device, w, h)`, `.load(device, path, mipmaps: true)` (any image SDL_image decodes, uploaded as `:rgba8`), and `SDL::GPU::Sampler.new(device, filter:, mipmap:, address:, anisotropy:)` — bind with `pass.bind_fragment_sampler(texture, sampler, slot:)`.
+- `SDL::GPU::TransferBuffer` — staging memory with `write_floats` / `write_u16` / `write_u32` / `write_u8` / `write_bytes` and `read_floats` / `read_u32` / `read_u8`; move it with `cmd.copy_pass { |c| c.upload_buffer / download_buffer / copy_buffer / upload_texture / download_texture }`.
+- Compute: `SDL::GPU::ComputePipeline.new(device, code, entrypoint:, threads: [x, y, z], readwrite_storage_buffers: 1, ...)`, then `cmd.compute_pass(rw_buffer: buf) { |pass| pass.bind_pipeline(cp); pass.dispatch(groups) }`.
+- `cmd.submit_with_fence` → `Fence#wait` / `#done?` (wait before reading back a download), `cmd.generate_mipmaps(texture)`, `cmd.debug_group(name) { ... }`, `device.set_swapchain(window, present_mode: :mailbox)`.
+- `SDL::Mat4` — column-major `identity`, `multiply`, `translation`, `scale`, `rotation_x/y/z`, `perspective`, `orthographic`, `look_at` (right-handed, 0..1 clip depth), as flat 16-Float arrays ready for `push_vertex_uniforms`.
+
+Every enum-like argument is a Symbol (tables in `sdl/gpu.rb`); flags take an Array of Symbols; the raw values are `LibSDL::GPU_*`. Pass Floats, not Integers, where a float is expected. Current limits: one color target per render pass (no MRT), one read-write storage buffer + texture per compute pass, and stencil state left at defaults.
+
 ### Multi-window
 
 `SDL::Screen.open` only ever opens one `Window`/`Renderer` pair, but neither class was ever a singleton — a second independent pair is just a second `Window.new` / `Renderer.new`:
@@ -429,6 +483,8 @@ SDL3's `SDL_Event` is a C union and `SDL_FRect` is a struct — neither can be c
 
 `shim.c` also carries: `sdl_event_window_id` (dispatches on event category — SDL3 has no one shared union member for it), the gamepad/touch/pen event-field accessors, `sdl_audio_beep` (synthesizes a sine wave directly in C — Spinel's FFI has no bulk-array spec shaped for raw PCM bytes) and the `sdl_wav_*` family (loads a WAV onto its own dedicated audio stream, opened at the WAV's native format), the `sdl_synth_*` family (a small fixed bank of oscillator+envelope channels, mixed in C for the same bulk-PCM-through-FFI reason as `sdl_audio_beep` — see `SDL::Synth` above), and `sdl_surface_width`/`height`. A handful of `sdl_test_push_*_event` functions at the bottom inject synthetic events via `SDL_PushEvent` purely so `test/*.rb` can exercise the touch/pen/gamepad/key/mouse accessors, `SDL::Controls` and `SDL::PauseMenu` deterministically without real hardware attached, plus `sdl_synth_test_active` (exposes a channel's envelope-active flag so `test/synth.rb` can confirm release actually reaches silence) — none of this test-support group is part of the public API.
 
+`sdl/gpu_shim.c` does the same job for the SDL3 GPU API: nearly every `SDL_GPU*` call takes a create-info or binding struct by pointer, so each wrapper takes plain scalars and fills the struct in C. The graphics pipeline goes through a heap-allocated descriptor that `SDL::GPU::PipelineDescriptor` fills one call at a time. Float data arrives as doubles (`:float_array`) and is narrowed to 32-bit floats there.
+
 ## Examples
 
 | Program | Description |
@@ -442,6 +498,7 @@ SDL3's `SDL_Event` is a C union and `SDL_FRect` is a struct — neither can be c
 | `bin/synth_demo.rb` | Multi-channel chip synth — waveform switching (1-8), a 4-channel arpeggio (space), live envelope tweaking (up/down) |
 | `bin/multi_window_demo.rb` | Two independent windows, events routed by `SDL::Event.window_id` |
 | `bin/touch_pen_demo.rb` | Touch/pen event visualization, with a mouse fallback shape |
+| `bin/gpu_demo.rb` | SDL GPU API — a spinning, depth-tested, indexed 3D cube (MSL shaders, Metal/macOS) |
 
 Build all examples:
 
@@ -467,7 +524,7 @@ Or after building:
 spin test
 ```
 
-Snapshot tests print to stdout and diff against `.expected` files in `test/`. `test/gamepad_events.rb`, `test/touch_events.rb`, `test/pen_events.rb`, `test/controls.rb`, and `test/pause_menu.rb` inject synthetic events via the `sdl_test_push_*_event` shim helpers (see "C shim" above) so they're deterministic without real hardware; `test/audio.rb`, `test/synth.rb`, and `test/image.rb` exercise `SDL::Audio`/`SDL::Sound`/`SDL::Synth`/`SDL::Texture` against the fixtures in `sdl/assets/` (`test.wav`, `test.bmp` — both hand-built with no external tooling, see the generator scripts referenced in their header comments); `test/multi_window.rb` covers opening a second independent `Window`/`Renderer` pair.
+Snapshot tests print to stdout and diff against `.expected` files in `test/`. `test/gamepad_events.rb`, `test/touch_events.rb`, `test/pen_events.rb`, `test/controls.rb`, and `test/pause_menu.rb` inject synthetic events via the `sdl_test_push_*_event` shim helpers (see "C shim" above) so they're deterministic without real hardware; `test/audio.rb`, `test/synth.rb`, and `test/image.rb` exercise `SDL::Audio`/`SDL::Sound`/`SDL::Synth`/`SDL::Texture` against the fixtures in `sdl/assets/` (`test.wav`, `test.bmp` — both hand-built with no external tooling, see the generator scripts referenced in their header comments); `test/multi_window.rb` covers opening a second independent `Window`/`Renderer` pair. `test/gpu.rb` exercises `SDL::GPU` without shaders, so it is backend-independent: buffer upload/copy/download round trip, an offscreen render-pass clear read back pixel by pixel, and `SDL::Mat4`.
 
 ## License
 
