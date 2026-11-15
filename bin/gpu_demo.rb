@@ -1,13 +1,20 @@
 require "sdl"
 
-# A spinning, depth-tested, indexed cube drawn with SDL::GPU. Shaders are
-# Metal Shading Language source, so this demo runs on macOS; on Vulkan /
-# D3D12 hand Shader.new SPIR-V / DXIL instead (same pipeline code).
+# A spinning, depth-tested, indexed cube drawn with SDL::GPU. Ships two
+# copies of its shaders, and uses whichever the device accepts:
+#   - Metal: MSL source, inline below (macOS).
+#   - Vulkan: SPIR-V compiled from bin/shaders/cube.vert / cube.frag
+#     (Linux, or macOS through MoltenVK — see the README). The .spv files
+#     are committed; rerun bin/shaders/build.sh after editing the GLSL.
+# Direct3D 12 (Windows) would need DXIL versions too.
 #
 #   spin run gpu_demo          # Esc or close the window to quit
 #   spin run gpu_demo -- 120   # quit by itself after 120 frames
 
 SDL::Log.open("/tmp/sdl.log")
+
+# Same __dir__ asset-path pattern as image_demo.rb / audio_demo.rb.
+SHADER_DIR = File.join(__dir__, "shaders")
 
 SHADER_MSL = <<~MSL
   #include <metal_stdlib>
@@ -86,16 +93,26 @@ def cube_indices
 end
 
 def run_cube(window, device, max_frames)
-  unless device.supports?(:msl)
-    puts "This demo's shaders are MSL (Metal); this device is #{device.driver}."
-    return
-  end
   puts "GPU driver: #{device.driver}"
 
-  vs = SDL::GPU::Shader.new(device, SHADER_MSL, stage: :vertex, format: :msl,
-                            entrypoint: "vs_main", uniform_buffers: 1)
-  fs = SDL::GPU::Shader.new(device, SHADER_MSL, stage: :fragment, format: :msl,
-                            entrypoint: "fs_main")
+  if device.supports?(:msl)
+    vs = SDL::GPU::Shader.new(device, SHADER_MSL, stage: :vertex, format: :msl,
+                              entrypoint: "vs_main", uniform_buffers: 1)
+    fs = SDL::GPU::Shader.new(device, SHADER_MSL, stage: :fragment, format: :msl,
+                              entrypoint: "fs_main")
+  elsif device.supports?(:spirv)
+    vs = SDL::GPU::Shader.new(device, File.binread(File.join(SHADER_DIR, "cube.vert.spv")),
+                              stage: :vertex, format: :spirv, entrypoint: "main", uniform_buffers: 1)
+    fs = SDL::GPU::Shader.new(device, File.binread(File.join(SHADER_DIR, "cube.frag.spv")),
+                              stage: :fragment, format: :spirv, entrypoint: "main")
+  else
+    puts "No shaders for this device: the demo has MSL and SPIR-V, it takes #{device.shader_formats.inspect}."
+    return
+  end
+  unless vs.ok? && fs.ok?
+    puts "Shader creation failed: #{LibSDL.SDL_GetError}"
+    return
+  end
 
   pipeline = SDL::GPU::GraphicsPipeline.build(device, vs, fs) do |p|
     p.vertex_buffer(0, pitch: 24)
@@ -162,6 +179,6 @@ def run_cube(window, device, max_frames)
 end
 
 max_frames = ARGV.length > 0 ? ARGV[0].to_i : 0
-SDL::GPU::Screen.open("SDL GPU Cube", width: 800, height: 600, shader_formats: [:msl]) do |window, device|
+SDL::GPU::Screen.open("SDL GPU Cube", width: 800, height: 600, shader_formats: [:msl, :spirv]) do |window, device|
   run_cube(window, device, max_frames)
 end

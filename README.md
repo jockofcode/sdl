@@ -359,7 +359,15 @@ SDL::GPU::Screen.open("Cube", width: 800, height: 600) do |window, device|
 end
 ```
 
-**Shaders are not cross-compiled.** Hand `Shader.new` code in the format of whichever backend the device picked (`device.driver`, `device.shader_formats`, `device.supports?(:msl)`): MSL source text on macOS (no offline compile step), SPIR-V bytes for Vulkan, DXIL bytes for D3D12 (binary code via `File.binread`). Resource-binding order per format is documented on `SDL_CreateGPUShader` in `SDL_gpu.h` — for MSL, uniform buffer slot N is `[[buffer(N)]]`. `bin/gpu_demo.rb` is a complete spinning-cube program.
+**Shaders are not cross-compiled.** Hand `Shader.new` code in the format of whichever backend the device picked (`device.driver`, `device.shader_formats`, `device.supports?(:msl)`): MSL source text on macOS (no offline compile step), SPIR-V bytes for Vulkan, DXIL bytes for D3D12 (binary code via `File.binread`). Resource-binding order per format is documented on `SDL_CreateGPUShader` in `SDL_gpu.h` — for MSL, uniform buffer slot N is `[[buffer(N)]]`; for SPIR-V (e.g. GLSL compiled with `glslc`), vertex uniforms are `set = 1`, fragment uniforms `set = 3`, and compute read-write storage `set = 1`. `bin/gpu_demo.rb` is a complete spinning-cube program that carries both: inline MSL, and SPIR-V compiled from `bin/shaders/*.vert`/`*.frag` (committed; rerun `bin/shaders/build.sh` after editing the GLSL).
+
+**Vulkan on macOS** (via MoltenVK) works too, which is handy for testing SPIR-V shaders before running on Linux. Install `brew install molten-vk vulkan-loader shaderc`, then point SDL at the loader, since Homebrew's lib directory isn't on the default library search path:
+
+```sh
+SDL_GPU_DRIVER=vulkan SDL_VULKAN_LIBRARY=/opt/homebrew/lib/libvulkan.1.dylib ./build/bin/your_program
+```
+
+(`Device.new(name: "vulkan")` forces it from code instead of `SDL_GPU_DRIVER`.)
 
 Also available:
 
@@ -498,7 +506,7 @@ SDL3's `SDL_Event` is a C union and `SDL_FRect` is a struct — neither can be c
 | `bin/synth_demo.rb` | Multi-channel chip synth — waveform switching (1-8), a 4-channel arpeggio (space), live envelope tweaking (up/down) |
 | `bin/multi_window_demo.rb` | Two independent windows, events routed by `SDL::Event.window_id` |
 | `bin/touch_pen_demo.rb` | Touch/pen event visualization, with a mouse fallback shape |
-| `bin/gpu_demo.rb` | SDL GPU API — a spinning, depth-tested, indexed 3D cube (MSL shaders, Metal/macOS) |
+| `bin/gpu_demo.rb` | SDL GPU API — a spinning, depth-tested, indexed 3D cube — MSL shaders for Metal, SPIR-V for Vulkan (Linux, or MoltenVK on macOS) |
 
 Build all examples:
 
