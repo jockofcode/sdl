@@ -145,6 +145,30 @@ module SDL
         angle.to_f, has_center, cx, cy, flip_mode)
     end
 
+    # Copies what has been drawn so far this frame into a new SDL::Surface
+    # (call it before present, which may discard the frame). Returns nil
+    # if SDL couldn't read it back. Close the surface when done.
+    def read_pixels
+      ptr = LibSDL.SDL_RenderReadPixels(@ptr, nil)
+      if ptr == nil
+        Log.write("SDL_RenderReadPixels: NULL — #{LibSDL.SDL_GetError}")
+        return nil
+      end
+      Surface.new(ptr)
+    end
+
+    # Saves what has been drawn so far this frame to `path`, PNG when the
+    # name ends in .png and BMP otherwise. Call it before present. Since
+    # it reads the renderer, not the screen, it works with the window
+    # covered or the screen locked. Returns whether the file was written.
+    def save_screenshot(path)
+      surface = read_pixels
+      return false if surface == nil
+      ok = surface.save(path)
+      surface.close
+      ok
+    end
+
     def close
       LibSDL.SDL_DestroyRenderer(@ptr)
       Log.write("SDL_DestroyRenderer: done")

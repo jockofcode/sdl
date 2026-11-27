@@ -41,5 +41,15 @@ module SDL
     def measure(text)
       [LibSDL.sdl_measure_text_width(@ptr, text), LibSDL.sdl_measure_text_height(@ptr, text)]
     end
+
+    # Rasterizes text (anti-aliased, in this color) into an SDL::Surface
+    # that can be read pixel by pixel, e.g. to bake text into pixel art.
+    # Returns nil for text that renders to nothing (such as ""). Close the
+    # surface when done.
+    def render(text, r = 255, g = 255, b = 255, a = 255)
+      ptr = LibSDL.sdl_ttf_render_text_blended(@ptr, text, r, g, b, a)
+      return nil if ptr == nil
+      Surface.new(ptr)
+    end
   end
 end

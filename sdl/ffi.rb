@@ -220,6 +220,26 @@ module LibSDL
   ffi_func :SDL_SetTextureColorMod, [:ptr, :uint8, :uint8, :uint8], :bool
   ffi_func :SDL_SetTextureAlphaMod, [:ptr, :uint8], :bool
 
+  # Textures built from a pixel buffer (SDL::Texture.from_pixels): create
+  # an empty static texture, copy RGBA bytes (an IO::Buffer, `pitch` bytes
+  # per row) into it, and pick how it blends and scales when drawn.
+  ffi_const :PIXELFORMAT_RGBA32,   0x16762004
+  ffi_const :TEXTUREACCESS_STATIC, 0
+  ffi_const :SCALEMODE_NEAREST,    0
+  ffi_const :SCALEMODE_LINEAR,     1
+  ffi_func :SDL_CreateTexture,       [:ptr, :int, :int, :int, :int], :ptr
+  ffi_func :SDL_UpdateTexture,       [:ptr, :ptr, :ptr, :int], :bool
+  ffi_func :SDL_SetTextureBlendMode, [:ptr, :uint32], :bool
+  ffi_func :SDL_SetTextureScaleMode, [:ptr, :int], :bool
+
+  # Reading surfaces back (SDL::Surface): one pixel at a time, as four
+  # Uint8 out-params; the whole current render target as a new surface
+  # (NULL rect = everything); and writing a surface to disk.
+  ffi_func :SDL_ReadSurfacePixel, [:ptr, :int, :int, :ptr, :ptr, :ptr, :ptr], :bool
+  ffi_func :SDL_RenderReadPixels, [:ptr, :ptr], :ptr
+  ffi_func :SDL_SaveBMP,          [:ptr, :str], :bool
+  ffi_func :IMG_SavePNG,          [:ptr, :str], :bool
+
   # Shim functions (see sdl/shim.c) — event access and rect helpers
   ffi_func :sdl_poll_event,      [], :int
   ffi_func :sdl_event_type,      [], :int

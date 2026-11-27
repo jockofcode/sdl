@@ -99,6 +99,9 @@ renderer.draw_line(x1, y1, x2, y2)         # draw a line
 renderer.fill_rect(x, y, w, h)             # draw a filled rectangle
 renderer.draw_rect(x, y, w, h)             # draw a rectangle outline
 
+renderer.save_screenshot("shot.png")       # this frame so far -> .png (or .bmp); call before present
+surface = renderer.read_pixels             # ...or as an SDL::Surface to read yourself
+
 renderer.ptr                               # raw SDL_Renderer* for advanced use
 ```
 
@@ -170,6 +173,22 @@ font = SDL::Font.new("/absolute/path/to/font.ttf", 28)
 font.close   # call once you're done with it (e.g. after Screen.open's block)
 ```
 
+To use text inside your own pixel art instead of drawing it straight to the
+screen, rasterize it into a readable `SDL::Surface`:
+
+```ruby
+surface = font.render("SCORE", r, g, b, a)  # color defaults to opaque white; nil for ""
+surface.width
+surface.height
+surface.alpha(x, y)          # coverage 0..255, 0 outside the surface
+surface.pixel(x, y)          # [r, g, b, a]
+surface.save("text.png")     # .png, or BMP for any other name
+surface.close
+```
+
+Reads go through `SDL_ReadSurfacePixel`, one FFI call per pixel: fine for
+text and screenshots, too slow to scan a big image every frame.
+
 **Prefer `SDL::Font.bundled` over building a path with `__dir__`.** Spinel's
 `__dir__` is a *compile-time* literal of the source file's directory on the
 machine that ran `spin build` — it is not derived from the running
@@ -209,7 +228,19 @@ texture.width
 texture.height
 texture.set_color_mod(255, 128, 64)  # tint this texture's pixels (0..255 each)
 texture.set_alpha_mod(200)           # scale this texture's alpha (0..255)
+texture.blend_mode = :blend          # :none, :blend, :add, :mod, :mul
+texture.scale_mode = :nearest        # :nearest (crisp) or :linear (smooth)
 texture.close
+```
+
+A texture can also come from pixels you build in Ruby, such as procedurally
+painted art:
+
+```ruby
+pixels = IO::Buffer.new(w * h * 4)   # RGBA bytes, row by row from the top-left
+pixels.set_value(:U8, (y * w + x) * 4 + 3, 255)   # ...fill it in
+texture = SDL::Texture.from_pixels(renderer, w, h, pixels)               # alpha-blended, crisp
+texture = SDL::Texture.from_pixels(renderer, w, h, pixels, smooth: true) # linear filtering
 ```
 
 Same `__dir__` caveat as `SDL::Font.new` applies to `Texture.load`'s path — see "Fonts and portability" above.
@@ -532,7 +563,7 @@ Or after building:
 spin test
 ```
 
-Snapshot tests print to stdout and diff against `.expected` files in `test/`. `test/gamepad_events.rb`, `test/touch_events.rb`, `test/pen_events.rb`, `test/controls.rb`, and `test/pause_menu.rb` inject synthetic events via the `sdl_test_push_*_event` shim helpers (see "C shim" above) so they're deterministic without real hardware; `test/audio.rb`, `test/synth.rb`, and `test/image.rb` exercise `SDL::Audio`/`SDL::Sound`/`SDL::Synth`/`SDL::Texture` against the fixtures in `sdl/assets/` (`test.wav`, `test.bmp` — both hand-built with no external tooling, see the generator scripts referenced in their header comments); `test/multi_window.rb` covers opening a second independent `Window`/`Renderer` pair. `test/gpu.rb` exercises `SDL::GPU` without shaders, so it is backend-independent: buffer upload/copy/download round trip, an offscreen render-pass clear read back pixel by pixel, and `SDL::Mat4`.
+Snapshot tests print to stdout and diff against `.expected` files in `test/`. `test/gamepad_events.rb`, `test/touch_events.rb`, `test/pen_events.rb`, `test/controls.rb`, and `test/pause_menu.rb` inject synthetic events via the `sdl_test_push_*_event` shim helpers (see "C shim" above) so they're deterministic without real hardware; `test/audio.rb`, `test/synth.rb`, and `test/image.rb` exercise `SDL::Audio`/`SDL::Sound`/`SDL::Synth`/`SDL::Texture` against the fixtures in `sdl/assets/` (`test.wav`, `test.bmp` — both hand-built with no external tooling, see the generator scripts referenced in their header comments); `test/surface.rb` round-trips pixels through `Texture.from_pixels`, `Renderer#read_pixels`/`save_screenshot` and `Font#render`; `test/multi_window.rb` covers opening a second independent `Window`/`Renderer` pair. `test/gpu.rb` exercises `SDL::GPU` without shaders, so it is backend-independent: buffer upload/copy/download round trip, an offscreen render-pass clear read back pixel by pixel, and `SDL::Mat4`.
 
 ## License
 
